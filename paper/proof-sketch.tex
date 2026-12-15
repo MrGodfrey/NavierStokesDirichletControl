@@ -1,0 +1,435 @@
+% !TeX program = pdflatex
+% Standalone report. Compile twice with pdflatex or run latexmk -pdf proof-sketch.tex.
+% All numerical locators refer to the manuscript of 13 December 2026.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{mathpazo}
+\usepackage[scaled=.90]{helvet}
+\usepackage{microtype}
+\usepackage[left=25mm,right=25mm,top=24mm,bottom=23mm,
+            headheight=15pt,headsep=14pt,footskip=29pt]{geometry}
+\usepackage{xcolor,booktabs,tabularx,fancyhdr}
+\usepackage[hidelinks,bookmarksopen=true]{hyperref}
+\usepackage[nameinlink]{cleveref}
+\hypersetup{pdftitle={A proof sketch for two readers},
+  pdfsubject={Small time global controllability of Navier-Stokes equations}}
+\allowdisplaybreaks
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+
+\definecolor{ink}{HTML}{152E45}
+\definecolor{accent}{HTML}{00645F}
+\definecolor{muted}{HTML}{465E70}
+\definecolor{rulegray}{HTML}{A9B9BF}
+\newcommand{\running}{Overview}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{muted}Navier--Stokes controllability}
+\fancyhead[R]{\sffamily\small\bfseries\color{accent}\running}
+\renewcommand{\headrule}{\color{rulegray}\hrule width\headwidth height .5pt}
+\fancyfoot[L]{\sffamily\small\color{muted}Proof sketch\enspace
+  \textperiodcentered\enspace Manuscript of 13 December 2026}
+\fancyfoot[R]{\sffamily\small\bfseries\color{ink}\thepage}
+\renewcommand{\thepart}{\Alph{part}}
+\crefname{part}{Part}{Parts}
+\Crefname{part}{Part}{Parts}
+
+\newcommand{\pagetitle}[1]{%
+  {\color{ink}\fontsize{21}{25}\selectfont\bfseries #1\par}\vspace{2pt}}
+\newcommand{\topic}[2]{%
+  \par\addvspace{10pt}%
+  {\sffamily\bfseries\color{ink}\large #1\hfill
+    {\small\color{accent}#2}\par}}
+\newcommand{\checkline}[1]{%
+  \par\addvspace{8pt}{\sffamily\bfseries\color{accent}Check.}\enspace #1\par}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\dv}{\operatorname{div}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\e}{\varepsilon}
+\newcommand{\nOut}{\mathbf n}
+\newcommand{\nIn}{\mathbf n_{\mathrm{in}}}
+\newcommand{\bt}{\mathbf b}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\SSS}{\mathcal S}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\av}[1]{\langle #1\rangle}
+
+\begin{document}
+\pdfbookmark[0]{Overview}{overview}
+\pagetitle{A proof sketch for two readers}
+{\large \emph{Small time global controllability of
+Navier--Stokes equations}\par}
+
+All four proofs use Lemma~7.2(ii). With all $d$ components of the force
+available, we can approximate any target in $V(G)$ in $H^1$ at any
+prescribed time $T>0$. The force is smooth and supported in a preassigned
+box inside the control region.
+
+\textbf{\cref{part:vector}} covers this construction and the linear
+estimates for both control problems. \textbf{\cref{part:scalar}} covers the
+reduction to a scalar control and the iteration for exact tracking.
+Reader A can begin with Proposition~2.1. Reader B can take the results
+of \cref{part:vector} as given and start with the moment calculations in
+\S\S\,10 and~12.
+
+\topic{Reading assignments}{Manuscript page numbers}
+Both readers need the statements in \S\S\,1.1--1.2 and the outline in
+\S\,1.4. The page ranges refer to the two printings of the same text.
+On shared pages follow the section numbers.
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}l l c c >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textsf{\textbf{Reader}} & \textsf{\textbf{Sections}} &
+\textsf{\textbf{55 pp.}} & \textsf{\textbf{56 pp.}} &
+\textsf{\textbf{Main question}}\\
+\midrule
+\textbf{A} & 2--6 & 6--18 & 6--18 & How is the no-slip condition recovered?\\
+ & 7--9 & 18--25 & 19--25 & How are the final time and traces fixed?\\
+ & 11.1 & 28--29 & 28--30 & How does the cost depend on the interval length?\\
+ & 14 & 42--44 & 42--44 & Which smooth vector traces are available?\\
+\midrule
+\textbf{B} & 10 & 25--28 & 25--28 & How is one force component eliminated?\\
+ & 11.2--11.3 & 30--33 & 30--33 & Why does the iteration give a smooth control?\\
+ & 12--13 & 33--42 & 33--42 & How is the missing axial torque generated?\\
+ & 15--16 & 44--53 & 45--53 & How does normal motion replace a vector trace?\\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+\topic{The two routes from Lemma 7.2(ii)}{Theorems 1.1--1.4}
+For a smooth bounded connected domain $D\subset\mathbb R^d$ with $d=2$ or $3$,
+write $H(D)$ for the solenoidal $L^2$ fields with zero normal trace and
+$V(D)=H^1_0(D)^d\cap H(D)$. Tracking means agreement with a prescribed
+free Leray--Hopf trajectory $\bar u$ on $[\tau,T]$ for any $0<\tau<T$.
+
+\textbf{Distributed control.}\enspace For $u_*\in H(G)$, impose no slip and replace
+the vector force by $e\zeta$ for any fixed unit vector $e$. The scalar
+$\zeta$ is smooth and compactly supported in time and in any nonempty
+open set $\omega\subset G$. Theorem~1.4 gives density in $H(G)$ at $T$.
+Its $H^1$ approximation for targets in $V(G)$ brings the solution close
+enough to $\bar u(a)$ at a smooth time $a<\tau$ to start the iteration
+in Theorem~1.3.
+
+\textbf{Normal boundary control.}\enspace Apply the vector force outside
+$\overline\Omega$ in a larger domain and restrict to $\Omega$. Replace
+the resulting trace by $g\nOut$ of zero total flux on a nonempty open
+patch $\Gamma\subset\partial\Omega$ and impose zero velocity elsewhere.
+Here $\nOut$ is the outward normal.
+Theorem~1.1 gives tracking for initial data in $L^2_\gamma(\Omega)$.
+This yields density in the same space at time $T$ and $H^1$ approximation
+with exact trace for targets in $V_{\Gamma,\nOut}(\Omega)$ (Theorem~1.2).
+See \S\,1.1 for the boundary spaces.
+
+\topic{What to compare after the two readings}{}
+\textbf{Support and traces.}\enspace Compare the box in Lemma~7.2(ii)
+and the endpoint traces in Lemma~14.2 with the hypotheses of the scalar
+constructions in \S\S\,10, 12 and~15.
+
+\textbf{Boundary layers.}\enspace A checks the original estimates in
+\S\S\,4--6. B checks the changes of scale in \S\S\,10.3, 12.5 and~15.4.
+
+\textbf{Control cost.}\enspace Check that (11.1) and (14.1) give the
+uniform bounds needed in Propositions~11.2, 13.3 and~16.1 as the
+control intervals shrink.
+
+\newpage
+\renewcommand{\running}{Part A \enspace / \enspace Vector controls}
+\refstepcounter{part}\label{part:vector}
+\pdfbookmark[0]{Part A. Vector controls and common estimates}{readerA}
+\pdfbookmark[1]{The return flow and the no-slip condition}{return}
+\pagetitle{The return flow and the no-slip condition}
+
+Proposition~2.1 gives $H^1$ approximation of $y_*\in V(G)$ from a regular
+initial velocity $w_0$ in an arbitrarily short time $\e$. Here $w_0$
+is the value of a free trajectory inside a smooth interval. The
+construction selects $\e$. Lemma~7.2 will prescribe the final time.
+
+\topic{Transport the difference as a one-form}{\S\S\,2--3}
+Choose a compactly supported solenoidal approximation $w_c$ to $w_0-y_*$
+in $H^1$. Neumann potentials with sources in a ball inside $\omega$
+give the spanning property in Lemma~2.2. After a divergence correction
+in the ball, the resulting fields generate a return flow $X_s$.
+It moves each piece of $\supp w_c$ into $\omega$ in turn and returns
+to $X_1=\mathrm{id}$ (Lemma~2.3).
+
+In (3.2) each piece is switched off while it lies inside $\omega$.
+The factor $DX_s^{-T}$ transports a one-form. Thus a gradient removed by
+the Leray projection contributes only to the pressure in (3.3).
+The projected field goes from $w_0$ to $w_0-w_c$. In the momentum
+equation for (3.5) the terms of orders $\e^{-2}$ and $\e^{-1}$ cancel
+outside $\omega$. The trace on $S=\partial G$ is a surface gradient.
+
+\topic{Choose the trace that the layer can cancel}{Lemma 2.4 and Proposition 3.1}
+For tangential amplitudes $a_j$ and frequencies $n_j$, (1.7) prescribes
+the slow trace
+\begin{align*}
+ U|_S=\SSS(a_1,\ldots,a_N)
+    =-\sum_j\frac{\nabla^S_{a_j}a_j+2(\dv_S a_j)a_j}{4n_j}.
+\end{align*}
+Lemma~2.4 approximates the surface gradient by this expression while
+keeping $\|a_j\|_\infty/\sqrt{n_j}\leq\kappa$ and $n_{j+1}\geq4n_j$.
+A solenoidal lifting corrects the trace. In (3.9) the drift $U_b$ is
+tangent to the wall, so the bracket $[U_b,w]$ with the zero-trace
+correction $w$ vanishes there. Its Stokes pairing costs at most
+$C\e^{-1}\|\nabla w\|_2^2$. The other mixed term costs
+$C\e^{-2}\|w\|_2^2\leq C$ after absorption. The resulting $H^1$ error
+is $O(\sqrt\e)$.
+
+\topic{Recover zero velocity on the whole wall}{\S\S\,4--5}
+Set $\theta=t/\delta^2$ and $z=\operatorname{dist}(x,S)/\delta$. The
+leading heat layer cancels the tangential trace of the $\delta^{-1}$
+oscillation. For a decaying profile $(\partial_\theta-\partial_z^2)F=-C$
+with $F(0)=h$, the zero mode requires $\av h=\int_0^\infty z\av C(z)\dd z$,
+where brackets denote the average in $\theta$. The moments $1/(4n_j)$
+and $1/(2n_j)$ in (4.13) give $-U|_S$ after summation with their vector
+factors, as required in (4.12).
+
+Check the inward Neumann sign in (4.4) against the normal trace in (4.3).
+In (5.3) retain curvature and normal transport at order $\delta^{-1}$.
+The free mean in (5.4) makes (5.5) solvable. The field in (5.6) now
+vanishes on $S$ exactly, and (5.8) confines the added force to $\omega$.
+
+\topic{Pass from the approximation to a strong solution}{\S\,6}
+The residual in (5.10) is $O(\sqrt\delta)$ in $L^2$ and $O(\delta)$ in
+$H^{-1}$, uniformly in time. Hardy's inequality absorbs the layer
+strain. The energy correction (6.6) cancels the oscillating outer strain
+on Stokes modes with eigenvalue at most $\delta^{-2}$. For the error
+$w=u_\delta-u^a$, (6.9) gives
+\begin{align*}
+ \sup_{0\leq t\leq\e}\|w(t)\|_2^2+\int_0^\e\|\nabla w\|_2^2\dd t
+       \leq C\delta^2 .
+\end{align*}
+Average on intervals of length $\delta^2$ to close (6.10). On a fixed
+final interval the oscillations vanish, giving the $O(\delta)$ terminal
+$H^1$ error in (6.11).
+
+\checkline{In (6.1) the coefficient of $\kappa$ must be independent of
+the number of modes. Choose $\kappa$ first, fix $\e$ and the family in
+Proposition~3.1, then decrease $\delta$.}
+
+\newpage
+\renewcommand{\running}{Part A \enspace / \enspace Common estimates}
+\pdfbookmark[1]{Fixed times, traces and linear estimates}{inputs}
+\pagetitle{Fixed times, traces and linear estimates}
+
+\topic{Prescribe the final time and the control box}{Lemmas 7.1 and 7.2}
+Evolve freely from $u_*\in H(G)$ to an early regular time $t_0$.
+Proposition~2.1 brings the fluid into the small $L^{2d-2}$ ball of
+Lemma~7.1 with zero drift. Drive it to rest, wait, then use
+Proposition~2.1 from rest toward $y_*\in V(G)$ so the motion ends at $T$.
+
+Check the product in Lemma~7.1. In three dimensions two weighted
+$L^4_tL^{12}_x$ factors give a tensor in $L^2_tL^6_x$. Lemma~7.2(i)
+gives an $L^2$ null control. For approximation in part~(ii), continuous
+dependence permits smoothing. For any box $Q\Subset\omega$ one obtains
+a force in $C_c^\infty((t_0,T)\times Q)^d$ and a smooth velocity on
+$[t_0,T]\times\overline G$.
+
+\topic{Prepare the initial value and prescribe the final trace}{\S\,8}
+Let $V_\Gamma$ consist of solenoidal $H^1$ fields vanishing on
+$\partial\Omega\setminus\Gamma$ and $V_{\Gamma,\nOut}$ of those with
+zero tangential trace. They have the same $L^2$ closure $L^2_\gamma(\Omega)$.
+Lemma~8.1 uses a normal control to reach $V(\Omega)$ from this closure
+at an arbitrarily early time. Zero extension then gives a field in $V(G)$.
+
+For $v,y\in V_\Gamma$, Lemma~8.2 requires only
+$\|\PP_\Omega(v-y)\|_2<\rho$, with $\PP_\Omega$ the Leray projection.
+In a rapid interpolation $b$ from $v$ to $y$, the $L^1_t L^2_x$ norm
+of $\PP_\Omega b_t$ equals this discrepancy. Hold the new trace and use
+(8.4) to get $u(t_f)-y\in V(\Omega)$ small in $H^1$. Choose $\rho$
+before $v$, but allow $t_f$ to depend on $v$. Normal traces at both
+ends give a normal control.
+
+\topic{Restrict a solution on a larger domain}{Lemma 8.3 and \S\,9}
+Enlarge $\Omega$ across a subpatch of $\Gamma$ and place the force in
+$G\setminus\overline\Omega$. Restriction and Lemma~8.2 give vector
+boundary approximation at $T$. In \S\,9.2 the zero extension of a controlled
+reference satisfying (1.4) may jump. The divergence form (7.1) allows
+this coefficient. The initial \emph{difference} extends in $V(G)$ by
+its zero trace. Lemma~7.1 gives the vector case of Remark~1.2.
+
+For a free reference, weak--strong uniqueness on a short interval gives
+a smooth segment $[s,b]\subset(0,\tau)$ in either dimension (\S\,9.1).
+Approach $\bar u(a)$ for $s<a<b$ and drive the difference to zero
+before $b$. In three dimensions continue with the prescribed solution
+itself. This step requires no global uniqueness.
+
+\topic{Quantify the two linear approximations}{\S\S\,11.1 and 14.1}
+Let $0<h\leq1$ be the interval length and let $r$ bound the $H^1$ norm
+of the initial difference in $V$. With a fixed smooth coefficient,
+observability on $[h/3,h/2]$ in Lemma~11.1 gives a null control of
+$L^2$ norm at most $D_h r$, where $D_h=\exp(Ch^{-4})$. Mollification at
+radius $0<\sigma<ch$ leaves an $L^2$ error at most $D_h r\sigma$ from
+$3h/4$ onwards. In (11.4) the time gap allows the mollifier to act on
+a smooth adjoint.
+
+For Lemma~14.1, restrict the solution to $\Omega$ and cut off its
+trace. The initial cutoff costs $D_h r\sqrt\sigma$ because the two
+evolutions have the same initial value. The final cutoff costs
+$D_h r\sigma$. Check the $L^2$ bound $D_h r\sqrt\sigma$ from $7h/8$
+onwards and the $C^l$ control bounds $D_h r\sigma^{-N_l}$ in (11.1) and (14.1).
+
+\topic{Approach the reference with a smooth vector trace}{Lemma 14.2}
+For $u_*\in H(\Omega)$, use Lemma~7.2(ii) on the enlarged domain.
+Interpolate from the initial free motion to the restricted solution,
+then from that solution to $\bar u$ near $s$. Correct the residual by
+(14.3). This gives a smooth controlled segment with trace supported
+strictly inside the chosen patch and away from both time endpoints.
+
+\checkline{In (14.4) fix the final transition length $l$ before the
+approximation accuracy $\xi$ to control $l^{-1/2}\xi$. At $a$ the
+difference must be arbitrarily small in $H^1$ and belong to $V(\Omega)$.}
+
+\newpage
+\renewcommand{\running}{Part B \enspace / \enspace Distributed control}
+\refstepcounter{part}\label{part:scalar}
+\pdfbookmark[0]{Part B. Scalar controls and exact tracking}{readerB}
+\pdfbookmark[1]{A force in one prescribed direction}{force}
+\pagetitle{A force in one prescribed direction}
+
+Lemma~7.2(ii) gives a smooth vector force $f$. For density it suffices to
+approximate the final velocity. For tracking we must also bound the
+derivatives of the scalar control.
+
+\topic{Cancel the line integrals in the plane}{\S\,10}
+Rotate so that $e=e_1$. A pressure compactly supported in $Q=D\times J_2$ can
+eliminate $f_2$ precisely when $\int_{J_2}f_2(t,x_1,s)\dd s=0$ for
+every $(t,x_1)$. Modify these integrals by the mean convective forces
+$\FF_0(A)$ in (10.1). Two fields reaching the wall cancel the total
+vertical moment (Lemma~10.1). Compactly supported pairs in (10.5)
+then cancel the remaining line integrals.
+
+Check that both the mean force (10.4) and each $A_j-\nabla\phi_j$
+are horizontal and supported in $Q$ (Lemma~10.2). Hence the time derivatives in
+the force formula (10.8) are horizontal as well. The oscillations vanish
+near $T$ and (10.9) yields an $O(\sqrt\delta)$ correction in $H^1$.
+
+\topic{Cancel the moments in three dimensions}{\S\,12}
+Take $e=e_3$ and $A=\nabla\phi+e_3 H$ as in (12.1), with $S=\partial G$.
+For $K$ a horizontal translation or the generator of rotation about
+a vertical axis, (12.4) gives
+\begin{align*}
+ \int_G\FF_0(A)\cdot K\dd x
+    =-\tfrac14\int_{\partial G}|\nabla^S\phi|^2 K\cdot\nOut\dd S .
+\end{align*}
+By Lemma~12.1 the only possible missing moment is the torque about a
+vertical symmetry axis, since its generator satisfies $K\cdot\nOut=0$
+on $S$. Lemma~12.2 uses complex amplitudes to produce either sign through $\FF_1$ in (12.6). With amplitude
+$\e^{-1}$ and layer thickness $\e^2$ this contribution has order one.
+If this torque is nonzero, apply \S\,12.5 before \S\,12.4. Verify zero
+torque at \emph{each time} in (12.11) and the $O(\e)$ terminal $H^1$ error.
+
+With zero moments, Lemma~12.3 uses compactly supported quadratic terms
+to leave a vertical force modulo a gradient and $E_N=O(N^{-2})$. Fix
+$N$ large, solve with $f-E_N$, then reduce the time scale in (10.8).
+This proves Theorem~1.4 by density of $V(G)$ in $H(G)$.
+
+\topic{Estimate the error after the force stops}{Propositions 11.2 and 13.3}
+For $z=u-\bar u$ with $z(0)\in V(G)$, replace the mollified control of
+Lemma~11.1 by an oscillating force. Test against the adjoint with final
+time $7h/8$. In the plane, $k$ integrations by parts in (11.12) gain
+$\delta^{2k}$ on linear oscillations. In three dimensions the torque and both
+horizontal components are now treated simultaneously. Lemmas~13.1 and~13.2 separate
+exterior and compact modes on time scales $\delta^2$ and $\lambda^2$,
+with $\lambda=\delta^4$. Check in (13.9) that mixed frequencies stay
+separated from zero. Tangential derivatives of the adjoint vanish at
+the wall, gaining a factor $\delta$ in the layer integral. Smoothing
+on the last eighth converts the $L^2$ estimate into an $H^1$ bound.
+
+\topic{Sum the controls and conclude Theorem 1.3}{Lemma 11.3}
+For each $m$, write $D_h=\exp(C_m h^{-4})$. For $0<r<1$ with
+$\|z(0)\|_{H^1}\leq r$ and $D_h r^{1/8}\leq1$, (11.6) gives
+$\|z(h)\|_{H^1}\leq D_h r^{1+p_m}$ with $p_m>0$. The $C^m$ norm
+of the control and the strong norm of $z$ in \S\,11.1 are at most
+$D_h r^{1/8}$.
+
+Take $h_j=c/(j+1)^2$ with sum below $b-a$ and let $m_j\to\infty$ slowly.
+For $r_j=e^{-S_j}$ and $S_{j+1}=(1+p_{m_j}/2)S_j$, choose $S_0$ large
+so that $C_{m_j}h_j^{-4}\leq\min\{p_{m_j}S_j/2,S_j/16\}$. The next error
+is then at most $r_{j+1}$. Enter the first ball at $a$ by Theorem~1.4.
+Once the trajectories agree, join to $\bar u$ at a time from which
+its energy inequality holds.
+
+\checkline{Each control is smooth, vanishes near both endpoints and
+has support in a common compact spatial set. The bounds $e^{-S_j/16}$
+make the tail summable in every fixed $C^k$ norm.}
+
+\newpage
+\renewcommand{\running}{Part B \enspace / \enspace Boundary control}
+\pdfbookmark[1]{Control by the normal velocity}{normal}
+\pagetitle{Control by the normal velocity}
+
+Lemma~14.2 supplies the smooth vector trace for approaching $\bar u(a)$.
+Lemma~14.1 supplies the linearized control for each subsequent correction.
+
+\topic{Generate the missing tangential velocity}{Lemmas 15.1 and 15.2}
+Set $S=\partial\Omega$ and $\nIn=-\nOut$. The control direction is
+$\nIn+\bt$ with $\bt=0$ for normal control. For amplitudes $f=(f_j)$
+in (15.2), let $\beta$ be the normal wave and $\Theta$ the leading
+tangential profile. The product of $\delta^{-1/2}\beta$ and
+$\delta^{-3/2}\partial_z\Theta$ has order $\delta^{-2}$. Integrating
+by parts in the mean condition for (15.7) gives the tangential velocity
+\begin{align*}
+ \SSS_{\bt}(f)=\int_0^\infty \av{\beta\Theta(z)}\dd z .
+\end{align*}
+Travelling waves on a small patch approximate any smooth tangent field
+supported there to order $K^{-1}$ in (15.4). Check the zero integral of
+each amplitude and the sign in (15.5). Odd frequencies ensure compatibility
+for the next profile. For slow inward velocity $q$, (15.9) gives exactly
+$(\nIn+\bt)(q+\delta^{-1/2}\beta)$. Lemma~15.2 separates the linear
+odd-frequency residual $R_1$ from terms $R_2$ of degree at least two.
+
+\topic{Enter the local neighborhood}{Proposition 15.3}
+Fix the tangential approximation and its amplitudes before decreasing
+$\delta$. The modified energy now uses cutoff $\delta^{-1}$, correction
+factor $\delta^{3/2}$ and averaging intervals of length $\delta$.
+The final $H^1$ error relative to the corrected slow motion is
+$O(\sqrt\delta)$. Matching traces put the error in $V(\Omega)$. For
+the radius $\rho$ in (16.8), allow $\rho/2$ each for Lemma~14.2 and
+Proposition~15.3.
+
+\topic{Reduce a small error superlinearly}{Proposition 16.1}
+Divide the unwanted tangential trace from Lemma~14.1 by $r$, apply
+Lemma~15.1 and scale the waves by $\sqrt r$. Quadratic dependence
+in (15.3) gives the $r\sigma$ trace error in (16.2). Set
+$B=D_h\sqrt r\,\sigma^{-N}$. Smallness of $B\delta^{-5/2}$ gives the
+contraction in (16.5). Estimate (16.6) controls the nonlinear products.
+The waves stop by $29h/32$. Since $R_1$ has no zero mode, testing
+at $15h/16$ allows $k$ integrations by parts. Smoothing on the last
+interval gives the estimate (16.7)
+\begin{align*}
+ \|u(h)-\bar u(h)\|_{H^1}
+       \leq D_h\bigl(r\sqrt\sigma+B\delta^{2k}+B^2\sqrt\delta\bigr).
+\end{align*}
+Fix $m$, then the power $\alpha$ in $\delta=r^\alpha$ and $k$ with
+$2k\alpha\geq1$. Only after fixing $N$ choose $p_m$ and
+$\sigma=(c/2)h r^{2p_m}$. Compare (16.1) with (11.6) and verify common
+compact spatial support before applying Lemma~11.3.
+
+\topic{Track first, then prescribe the final trace}{\S\S\,16.2--16.3}
+For $u_*\in H(\Omega)$ the controls join smoothly at $a$, giving
+$g\in C_c^\infty((0,\tau)\times\Gamma_0)$ on any nonempty open
+subpatch $\Gamma_0\subset\Gamma$.
+For general data use Lemma~8.1 at $t_2<s<a<b<\tau$ before Lemma~14.2.
+This gives $g\in L^2(0,T;H^{1/2}(S))$. Continue with the prescribed
+$\bar u$ from $b$ to prove Theorem~1.1.
+
+For Theorem~1.2 reach rest and wait. Approach $y_0\in V(\Omega)$ by
+tracking a short free solution from $y_0$, using its $H^1$ continuity at
+zero. By density this suffices to approach $\PP_\Omega y$ in $L^2$.
+Lemma~8.2 sets the trace and gives strong $L^2$ continuity at the
+endpoint. Choose the waiting time after finding $t_f$ so the switch
+ends at $T$. Density covers $L^2_\gamma(\Omega)$.
+
+\checkline{For $u_*\in H(\Omega)$ the fixed direction in Remark~1.1 requires $|e\cdot\nOut(y_0)|>
+1/\sqrt2$ at some $y_0\in\Gamma_0$. The normal case of Remark~1.2 uses
+Theorem~1.2 at $a$ for a smooth reference on $[a,b]$ with normal trace
+from $a$ onwards, followed by Proposition~16.1 and Lemma~11.3.}
+
+\end{document}

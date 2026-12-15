@@ -1,0 +1,14 @@
+# A regular interval on the prescribed trajectory
+
+Theorem `Strong.regular_window` implements the free-trajectory result of Section 9.1. Given `D.Free u a b` and any $a\le s<t\le b$, it produces $s<p<q<t$ and `RegularWindow D u p q b`. This includes the same free solution restarted at $p$, pointwise membership in $V$, smoothness in every finite-order Sobolev norm, a jointly smooth space-time representative on an open time neighborhood, zero boundary data and the pointwise divergence and momentum equations with pressure on the closed domain. The representative agrees almost everywhere in space at every time, with no exceptional times. Regularity is asserted only on the selected interval. The argument assumes neither global smoothness in three dimensions nor global uniqueness of weak solutions.
+
+## Proof
+
+1. `Energy/Uniqueness` tests against a strong solution to establish equality from a common starting time throughout its lifespan. `Strong/Local`, `Strong/Rescale` and `Strong/Time` solve in the product space of Stokes data and loads, using a change of time scale and a local implicit function to prove smoothness in time on an open interval. `Strong/Restart` applies this to the prescribed free trajectory.
+2. `Stokes/FiniteRegularity` and `Stokes/FiniteEstimate` gain two derivatives for the velocity and one for the pressure of a stationary weak Stokes solution. Tangential differentiation uses wall-preserving deformations. The equations recover normal derivatives. The resulting bounded linear operators also apply to time-dependent data.
+3. `Products/Weak` proves the product rule for two $H^1$ functions by weak pairing when the terms have $L^2$ representatives. `Products/Bound` proves essential boundedness of $H^2$ functions by repeated squaring and $H^1\hookrightarrow L^6$. For $v=u^{2^n}$, let $A$ dominate one and the $L^6$ norms of all first derivatives of $u$. With $M(v)=\max(A,\|v\|_6)$ one has $M(v^2)\le K4^nM(v)^2$ and hence $4K4^nM(v)\le (4KM(u))^{2^n}$. Pass to the limit using indicators of superlevel sets. `Products/Regular` uses this bound when the highest derivative multiplies the original function and $L^4$ times $L^4$ for split first derivatives. A closed-graph lift in `Products/Convection` gives a continuous bilinear convection map $H^{k+2}\times H^{k+2}\to H^{k+1}$.
+4. `Strong/Bootstrap`, `Strong/Field`, `Stokes/NormalEquation` and `Strong/RegularWindow` combine all orders of space-time regularity, the pointwise momentum equation and the restart.
+
+## Control construction
+
+In `Iteration/Regular`, `Domain.ScalarGain.prepared` and `Domain.NormalGain.prepared` separate two tasks. Reach a sufficiently small $V$ neighborhood of the reference state before the regular interval, then obtain quantitative one-step improvement with controlled support on that interval. The main proofs supply actual solutions of the equation for both steps. See [Preparing rough data](PreparedProblems.md).
